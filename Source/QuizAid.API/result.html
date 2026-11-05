@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả bài làm - QuizAid</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/main.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <div class="container py-5" style="max-width: 650px;">
+        <div class="result-card" id="result-content" style="padding: 40px; border: 4px solid #333;">
+            <div class="text-center mb-4">
+                <i class="bi bi-robot display-1 text-danger"></i>
+                <h2 class="fw-bold mt-3">QuizAid - Kết Quả Bài Làm</h2>
+            </div>
+            <div class="text-center mb-4">
+                <p class="text-muted mb-1 text-uppercase small fw-bold">Thí sinh</p>
+                <h4 class="fw-bold text-dark" id="userNameDisplay">User</h4>
+            </div>
+            <div class="text-center my-5">
+                <div class="result-score" id="scoreDisplay" style="font-size: 4rem; font-weight: 900; color: #ff6b6b;">0
+                    / 0</div>
+                <p class="display-4 fw-bold mb-0" id="percentDisplay" style="color: #333;">0%</p>
+                <p class="fs-5 text-muted mt-3" id="statusText">Đang tải kết quả...</p>
+            </div>
+            <div class="border-top pt-3 mt-4">
+                <div class="d-flex justify-content-between text-muted small">
+                    <span>Mã đề: <strong id="quizIdDisplay">---</strong></span>
+                    <span>Ngày làm: <strong id="printDate">---</strong></span>
+                </div>
+                <p class="text-center text-muted small mt-3 mb-0">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i>
+                    Được tạo tự động và xác thực bởi hệ thống QuizAid
+                </p>
+            </div>
+        </div>
+
+        <!-- NÚT XEM CHI TIẾT -->
+        <div class="text-center mt-4 mb-4">
+            <a href="review-quiz.html" class="btn btn-dark btn-lg px-5 py-3 w-100"
+                style="max-width: 450px; font-weight: 700; border: 3px solid gray; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <i class="bi bi-eye-fill me-2"></i>
+                <span class="fw-bold">Xem chi tiết từng câu hỏi</span>
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        <div class="text-center mt-4 d-flex justify-content-center gap-3 flex-wrap">
+            <button onclick="downloadPDF()" class="btn btn-robot btn-lg px-4">
+                <i class="bi bi-file-earmark-pdf me-2"></i>Tải Bảng Điểm PDF
+            </button>
+            <a href="dashboard.html" class="btn btn-outline-dark btn-lg px-4">
+                <i class="bi bi-arrow-left me-2"></i>Về Dashboard
+            </a>
+        </div>
+
+        
+
+        <!-- BẢNG XẾP HẠNG -->
+        <div class="container mt-5 mb-5" style="max-width:650px;">
+            <div class="card-robot p-4" style="border:4px solid #333; border-radius:20px;">
+                <h4 class="fw-bold mb-4 text-center">
+                    <i class="text-warning me-2"></i> Bảng Xếp Hạng
+                </h4>
+                <div id="leaderboardContainer">
+                    <div class="text-center text-muted py-4">
+                        <div class="spinner-border text-danger" role="status"></div>
+                        <p class="mt-2 mb-0">Đang tải bảng xếp hạng...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/components.js"></script>
+    <script src="js/api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ===== HÀM TRỢ GIÚP =====
+        function getStatusText(percentage) {
+            if (percentage >= 80) return 'Xuất sắc! Bạn đã nắm vững kiến thức! ⭐';
+            if (percentage >= 50) return 'Hoàn thành tốt! Tiếp tục phát huy nhé! 💪';
+            return 'Cần cố gắng thêm! Đừng nản lòng nhé!';
+        }
+
+        // 1. Hiển thị thông tin cơ bản
+        document.getElementById('userNameDisplay').textContent = localStorage.getItem('username') || 'Thí sinh';
+        document.getElementById('printDate').textContent = new Date().toLocaleString('vi-VN');
+
+        const currentQuizId = sessionStorage.getItem('currentQuizId') || 'N/A';
+        document.getElementById('quizIdDisplay').textContent = currentQuizId;
+
+        // 2. Xử lý kết quả
+        const result = JSON.parse(sessionStorage.getItem('quizResult') || '{}');
+
+        if (result.totalScore !== undefined) {
+            document.getElementById('scoreDisplay').textContent = `${result.totalScore} / ${result.maxScore}`;
+            document.getElementById('percentDisplay').textContent = `${result.percentage}%`;
+
+            const p = result.percentage;
+            const statusEl = document.getElementById('statusText');
+
+            if (p >= 80) {
+                statusEl.innerHTML = '<i class="bi bi-emoji-smile-fill text-success me-2"></i>Xuất sắc! Bạn đã nắm vững kiến thức!';
+                statusEl.className = 'fs-5 fw-bold mt-3 text-success';
+            } else if (p >= 50) {
+                statusEl.innerHTML = '<i class="bi bi-emoji-neutral-fill text-warning me-2"></i>Hoàn thành tốt! Tiếp tục phát huy nhé!';
+                statusEl.className = 'fs-5 fw-bold mt-3 text-warning';
+            } else {
+                statusEl.innerHTML = '<i class="bi bi-emoji-frown-fill text-danger me-2"></i>Cần cố gắng thêm! Đừng nản lòng nhé!';
+                statusEl.className = 'fs-5 fw-bold mt-3 text-danger';
+            }
+        } else {
+            document.getElementById('scoreDisplay').textContent = "Lỗi";
+            document.getElementById('percentDisplay').textContent = "0%";
+            document.getElementById('statusText').textContent = "Không tìm thấy dữ liệu bài làm.";
+        }
+
+        // 3. HÀM XUẤT PDF
+        function downloadPDF() {
+            const username = localStorage.getItem('username') || 'User';
+            const p = result.percentage || 0;
+
+            const printContent = document.createElement('div');
+            printContent.innerHTML = `
+                <div style="width: 100%; max-width: 600px; margin: 0 auto; padding: 40px; font-family: 'Segoe UI', Tahoma, sans-serif; border: 3px solid #333; border-radius: 20px; text-align: center; background: white;">
+                    <div style="margin-bottom: 30px;">
+                        <div style="font-size: 60px; color: #ff6b6b; margin-bottom: 10px;">🤖</div>
+                        <h1 style="font-size: 28px; color: #333; margin: 10px 0; font-weight: 800;">QuizAid - Kết Quả Bài Làm</h1>
+                    </div>
+                    <div style="margin: 30px 0;">
+                        <p style="color: #666; margin: 5px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Thí sinh</p>
+                        <h2 style="color: #333; margin: 10px 0; font-size: 24px; font-weight: 700;">${username}</h2>
+                    </div>
+                    <div style="margin: 40px 0;">
+                        <div style="font-size: 56px; font-weight: 900; color: #ff6b6b; line-height: 1;">${result.totalScore || 0} / ${result.maxScore || 0}</div>
+                        <div style="font-size: 48px; font-weight: 800; color: #333; margin: 10px 0;">${p}%</div>
+                        <p style="color: #666; margin-top: 20px; font-size: 18px;">${getStatusText(p)}</p>
+                    </div>
+                    <div style="border-top: 2px solid #eee; padding-top: 20px; margin-top: 30px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #999;">
+                            <span>Mã đề: <strong style="color: #333;">${currentQuizId}</strong></span>
+                            <span>Ngày: <strong style="color: #333;">${new Date().toLocaleString('vi-VN')}</strong></span>
+                        </div>
+                        <p style="color: #999; font-size: 11px; margin-top: 15px;">✓ Được tạo tự động bởi hệ thống QuizAid</p>
+                    </div>
+                </div>
+            `;
+
+            const opt = {
+                margin: [15, 15, 15, 15],
+                filename: `KetQua_QuizAid_${username}_${new Date().getTime()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }
+            };
+
+            const btn = event.target.closest('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang tạo PDF...';
+            btn.disabled = true;
+
+            html2pdf().set(opt).from(printContent).save().then(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error("Lỗi xuất PDF:", err);
+                alert("Có lỗi khi xuất PDF!");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        // ===== LEADERBOARD =====
+        async function loadLeaderboard() {
+            const quizId = sessionStorage.getItem('currentQuizId');
+            if (!quizId || quizId === 'N/A') {
+                document.getElementById('leaderboardContainer').innerHTML = '<p class="text-muted text-center py-3">Không có dữ liệu đề thi.</p>';
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`http://localhost:5014/api/quizzes/${quizId}/leaderboard`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+                });
+
+                if (!res.ok) throw new Error('Failed to load leaderboard');
+
+                const data = await res.json();
+                const container = document.getElementById('leaderboardContainer');
+
+                if (data.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-emoji-frown display-4 d-block mb-3"></i>
+                            <p class="mb-0">Chưa có ai làm đề này.</p>
+                            <p class="small mb-0">Bạn là người đầu tiên!</p>
+                        </div>`;
+                    return;
+                }
+
+                const medals = ['🥇', '', '🥉'];
+                const myUsername = localStorage.getItem('username');
+                let html = '<div class="list-group list-group-flush">';
+
+                data.forEach((item, index) => {
+                    const isMe = item.username === myUsername;
+                    const medal = index < 3 ? medals[index] : `<span class="badge bg-secondary rounded-circle me-2" style="width: 28px; height: 28px; line-height: 20px; font-size: 12px;">${index + 1}</span>`;
+                    const rowClass = isMe ? 'list-group-item list-group-item-danger fw-bold' : 'list-group-item';
+                    const rankColor = index === 0 ? 'text-warning' : index === 1 ? 'text-secondary' : index === 2 ? 'text-warning' : 'text-dark';
+
+                    html += `
+                        <div class="${rowClass} d-flex justify-content-between align-items-center py-3 px-3">
+                            <div class="d-flex align-items-center">
+                                <span class="me-3 fs-5 ${rankColor}">${medal}</span>
+                                <div>
+                                    <div class="fw-bold">${item.username} ${isMe ? '<span class="badge bg-danger ms-2">BẠN</span>' : ''}</div>
+                                    <small class="text-muted">${new Date(item.completedAt).toLocaleString('vi-VN')}</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-danger fs-5">${item.percentage}%</div>
+                                <small class="text-muted">${item.score}/${item.maxScore} điểm</small>
+                            </div>
+                        </div>`;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+
+            } catch (error) {
+                console.error('Lỗi load leaderboard:', error);
+                document.getElementById('leaderboardContainer').innerHTML = '<p class="text-danger text-center py-3">Không thể tải bảng xếp hạng.</p>';
+            }
+        }
+
+        // ===== ✅ ĐÃ SỬA: HÀM LOAD CHI TIẾT BÀI LÀM =====
+        async function loadSubmissionDetails() {
+            const submissionId = sessionStorage.getItem('submissionId');
+            if (!submissionId) {
+                console.warn("⚠️ Không tìm thấy submissionId trong sessionStorage");
+                return;
+            }
+
+            try {
+                console.log(`🔍 Đang gọi API lấy chi tiết cho submission ID: ${submissionId}`);
+                const res = await authFetch(`/quizzes/submissions/${submissionId}/details`);
+
+                if (!res || !res.ok) {
+                    console.error("❌ API trả về lỗi:", res ? res.status : "Network error");
+                    return;
+                }
+
+                const data = await res.json();
+                console.log("📦 DỮ LIỆU NHẬN ĐƯỢC TỪ API:", data);
+
+                const reviewList = document.getElementById('reviewList');
+                if (!reviewList) {
+                    console.error("❌ Không tìm thấy element #reviewList!");
+                    return;
+                }
+                reviewList.innerHTML = '';
+
+                // ✅ SỬA: Backend trả về PascalCase (IsCorrect, UserAnswerText...)
+                const answersArray = data.answers || data.answer;
+
+                if (!data || !answersArray || !Array.isArray(answersArray)) {
+                    console.error("❌ Dữ liệu không hợp lệ:", data);
+                    reviewList.innerHTML = '<div class="alert alert-warning text-center">Không thể tải chi tiết bài làm.</div>';
+                    return;
+                }
+
+                console.log(`✅ Tìm thấy ${answersArray.length} câu trả lời`);
+
+                answersArray.forEach((ans, index) => {
+                    // ✅ SỬA: Dùng PascalCase khớp với Backend C#
+                    const isCorrect = ans.IsCorrect === true;
+                    const statusColor = isCorrect ? 'success' : 'danger';
+                    const statusIcon = isCorrect ? 'bi-check-circle-fill' : 'bi-x-circle-fill';
+                    const statusText = isCorrect ? 'Chính xác' : 'Sai';
+                    const userAnswer = ans.UserAnswerText || '<em class="text-muted">(Không trả lời)</em>';
+                    const correctAnswerText = ans.CorrectAnswerText;
+                    const score = ans.Score ?? 0;
+                    const maxScore = ans.MaxQuestionScore ?? 1;
+
+                    const correctAnswerHtml = !isCorrect && correctAnswerText
+                        ? `<div class="mt-2 p-2 bg-success bg-opacity-10 rounded">
+                             <small class="text-muted d-block">Đáp án đúng:</small>
+                             <span class="text-success fw-bold">${correctAnswerText}</span>
+                           </div>`
+                        : '';
+
+                    const html = `
+                        <div class="card border-${statusColor} shadow-sm">
+                            <div class="card-header bg-${statusColor} bg-opacity-10 d-flex justify-content-between align-items-center py-3">
+                                <span class="fw-bold"><i class="bi bi-question-circle me-2"></i>Câu ${index + 1}</span>
+                                <span class="badge bg-${statusColor} bg-opacity-75 px-3 py-2">
+                                    <i class="bi ${statusIcon} me-1"></i>${statusText} 
+                                    <span class="ms-2">(${score}/${maxScore} điểm)</span>
+                                </span>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="fw-bold fs-5 mb-3">${ans.QuestionText || 'Không có nội dung'}</p>
+                                <div class="mb-3">
+                                    <small class="text-muted text-uppercase fw-bold" style="font-size: 0.8rem;">Câu trả lời của bạn:</small>
+                                    <p class="mb-0 ${isCorrect ? 'text-success' : 'text-danger'} fw-bold fs-6 mt-1 p-2 rounded bg-light">${userAnswer}</p>
+                                </div>
+                                ${correctAnswerHtml}
+                            </div>
+                        </div>`;
+                    reviewList.innerHTML += html;
+                });
+
+                // ✅ HIỆN SECTION REVIEW
+                const reviewSection = document.getElementById('reviewSection');
+                if (reviewSection) {
+                    reviewSection.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error('Lỗi tải chi tiết bài làm:', error);
+                const reviewList = document.getElementById('reviewList');
+                if (reviewList) {
+                    reviewList.innerHTML = '<div class="alert alert-warning text-center">Không thể tải chi tiết bài làm.</div>';
+                }
+            }
+        }
+
+        function retryQuiz() {
+            const quizId = sessionStorage.getItem('currentQuizId');
+            if (quizId) {
+                window.location.href = `take-quiz.html?id=${quizId}`;
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // Gọi hàm khi trang load xong
+        document.addEventListener('DOMContentLoaded', function () {
+            loadSubmissionDetails();
+            setTimeout(loadLeaderboard, 500);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa đề thi - QuizAid</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <div class="container py-5" style="max-width: 1000px;">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <i class="bi bi-pencil-square display-1 text-danger"></i>
+            <h2 class="fw-bold mt-3 text-white">Chỉnh Sửa Đề Thi</h2>
+            <p class="text-white-50">Sửa thông tin và quản lý câu hỏi</p>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingSection" class="text-center py-5">
+            <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;"></div>
+            <p class="text-white mt-3">Đang tải dữ liệu đề thi...</p>
+        </div>
+
+        <!-- Main Content (ẩn khi đang load) -->
+        <div id="mainContent" style="display: none;">
+
+            <!-- SECTION 1: Thông tin đề -->
+            <div class="card-robot p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="bi bi-info-circle me-2"></i>Thông Tin Đề Thi
+                </h4>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Tên đề thi</label>
+                        <input type="text" class="form-control form-control-lg" id="editTitle"
+                            placeholder="Nhập tên đề thi">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Thời gian (phút)</label>
+                        <input type="number" class="form-control form-control-lg" id="editTime" min="5" max="180">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea class="form-control" id="editDescription" rows="3"
+                            placeholder="Mô tả về đề thi..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button onclick="saveQuizInfo()" class="btn btn-robot btn-lg px-5">
+                        <i class="bi bi-check-circle me-2"></i>Lưu thông tin
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Danh sách câu hỏi -->
+            <div class="card-robot p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="bi bi-list-check me-2"></i>Danh Sách Câu Hỏi
+                        <span class="badge bg-danger ms-2" id="questionCount">0</span>
+                    </h4>
+                </div>
+
+                <div id="questionsList" class="d-flex flex-column gap-3">
+                    <!-- Questions will be rendered here -->
+                </div>
+            </div>
+
+            <!-- SECTION 3: Import thêm -->
+            <div class="card-robot p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="bi bi-file-earmark-excel me-2"></i>Import Thêm Câu Hỏi
+                </h4>
+                <p class="text-muted">Chọn file Excel để bổ sung thêm câu hỏi vào đề thi này.</p>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <input type="file" class="form-control form-control-lg" id="importFile" accept=".xlsx,.xls">
+                    </div>
+                    <div class="col-md-4">
+                        <button onclick="importMoreQuestions()" class="btn btn-outline-dark btn-lg w-100"
+                            id="importBtn">
+                            <i class="bi bi-upload me-2"></i>Import
+                        </button>
+                    </div>
+                </div>
+                <div id="importStatus" class="mt-3" style="display: none;">
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="importProgress"
+                            style="width: 0%"></div>
+                    </div>
+                    <p class="mt-2 fw-bold" id="importMessage"></p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-5 d-flex justify-content-center gap-3 flex-wrap">
+                <a href="dashboard.html" class="btn btn-outline-light btn-lg px-5">
+                    <i class="bi bi-arrow-left me-2"></i>Về Dashboard
+                </a>
+                <button onclick="previewQuiz()" class="btn btn-robot btn-lg px-5">
+                    <i class="bi bi-eye me-2"></i>Xem trước & Làm thử
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/edit-quiz.js"></script>
+</body>
+
+</html>

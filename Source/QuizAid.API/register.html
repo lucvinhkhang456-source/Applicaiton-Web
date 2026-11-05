@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - QuizAid</title>
+    <link rel="stylesheet" href="css/robot.css">
+</head>
+
+<body>
+    <div class="robot-container">
+        <!-- Speech Bubble -->
+        <div class="speech-bubble" role="status" aria-live="polite">
+            <p id="bubbleText">Welcome! Let's create your account! 🎉</p>
+        </div>
+
+        <!-- Robot Head -->
+        <div class="robot-head">
+            <div class="antenna"></div>
+            <div class="ear ear-left"></div>
+            <div class="ear ear-right"></div>
+            <div class="robot-face">
+                <div class="robot-eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                <div class="robot-mouth"></div>
+            </div>
+        </div>
+
+        <!-- Robot Body (Form) -->
+        <div class="robot-body">
+            <div class="robot-arms">
+                <div class="arm arm-left gripping"></div>
+                <div class="arm arm-right gripping"></div>
+            </div>
+
+            <h2 class="form-title">Beep boop. <span>Join us!</span></h2>
+
+            <div id="messageBox" class="message"></div>
+
+            <form id="registerForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" data-field-name="username" pattern="[a-zA-Z0-9_]+"
+                            title="Chỉ chữ cái, số và dấu _" placeholder="codingstella" required>
+                        <span class="input-icon">👤</span>
+                    </div>
+                    <small style="color: #999; font-size: 11px; margin-top: 3px; display: block;">Only letters, numbers,
+                        and _</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" data-field-name="email" placeholder="codingstella@gmail.com"
+                            required>
+                        <span class="input-icon">📧</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" data-field-name="password" minlength="6"
+                            placeholder="Super secret password" required>
+                        <span class="input-icon">🔒</span>
+                        <button type="button" class="password-toggle">👁️</button>
+                    </div>
+                    <small style="color: #999; font-size: 11px; margin-top: 3px; display: block;">Minimum 6
+                        characters</small>
+                </div>
+
+                <button type="submit" class="submit-btn">CREATE ACCOUNT</button>
+            </form>
+
+            <div class="form-links">
+                <a href="login.html">Already have an account? Log in</a>
+            </div>
+        </div>
+
+        <!-- Robot Feet -->
+        <div class="robot-feet">
+            <div class="foot"></div>
+            <div class="foot"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/robot.js"></script>
+</body>
+
+</html>

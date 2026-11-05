@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo đề thi - QuizAid</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/create-quiz.css">
+</head>
+
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <div class="step-indicator">
+        <div class="step active" id="step1-indicator">
+            <div class="step-number">1</div>
+            <div class="step-label">Thông tin đề</div>
+        </div>
+        <div class="step" id="step2-indicator">
+            <div class="step-number">2</div>
+            <div class="step-label">Import câu hỏi</div>
+        </div>
+        <div class="step" id="step3-indicator">
+            <div class="step-number">3</div>
+            <div class="step-label">Hoàn tất</div>
+        </div>
+    </div>
+
+    <!-- STEP 1:Quiz Information -->
+    <div id="step1" class="step-content">
+        <div class="card-robot p-4 mb-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-journal-plus display-4 text-danger"></i>
+                <h3 class="fw-bold mt-3">Tạo Đề Thi Mới</h3>
+                <p class="text-muted">Điền thông tin cơ bản về đề thi của bạn</p>
+            </div>
+
+            <form id="createQuizForm">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-card-heading me-2"></i>Tên đề thi <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control form-control-lg" id="quizTitle"
+                        placeholder="Ví dụ:Kiểm tra Tin học 10 -Học kỳ 1" required>
+                    <div class="form-text">Tên đề thi nên ngắn gọn và mô tả rõ nội dung</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-card-text me-2"></i>Mô tả
+                    </label>
+                    <textarea class="form-control" id="quizDesc" rows="3"
+                        placeholder="Mô tả ngắn gọn về nội dung ,mục tiêu của đề thi...">
+                </textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-clock me-2"></i>Thơi gian làm bài (phút) <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="form-control form-control-lg" id="timeLimit" value="45" min="1"
+                            max="180" required>
+                        <div class="form-text">Từ 1 đến 180</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-list-check me-2"></i>Số lượng câu hỏi dự kiến
+                        </label>
+                        <input type="number" class="form-control form-control-lg" id="questionCount" value="10" min="1"
+                            required>
+                        <div class="form-text">Sẽ được cập nhật sau khi import</div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Mẹo:</strong>Bạn có thể thay đổi số lượng câu hỏi khi import file Excel
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-robot btn-lg">
+                        <i class="bi bi-arrow-right me-2"></i>Tiếp tục:Import câu hỏi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- STEP 2: import Excel -->
+    <div id="step2" class="step-content" style="display:none">
+        <div class="card-robot p-4 mb-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-file-earmark-excel display-4 text-success"></i>
+                <h3 class="fw-bold mt-3">Import Câu Hỏi Từ Excel</h3>
+                <p class="text-muted">Tải lên file Excel chứa câu hỏi cảu bạn</p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="feature-card" onclick="downloadTemplate()">
+                        <div class="feature-icon">📥</div>
+                        <h5 class="fw-bold">Tải Template</h5>
+                        <p class="small text-muted mb-0">Tải file mẫu để điền đúng định dạng</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="feature-card" onclick="viewInstructions()">
+                        <div class="feature-icon">📖</div>
+                        <h5 class="fw-bold">Hướng dẫn</h5>
+                        <p class="small text-muted mb-0">Xem hướng dẫn chi tiết cách tạo file</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-zone" id="uploadZone">
+                <i class="bi bi-cloud-upload display-1 text-muted mb-3 d-block"></i>
+                <h5 class="fw-bold mb-2">Kéo thả file Excel vào đây</h5>
+                <p class="text-muted mb-3">hoặc</p>
+                <label class="btn btn-outline-dark btn-lg">
+                    <i class="bi bi-folder2-open me-2"></i>Chọn file
+                    <input type="file" id="excelFile" accept=".xlsx" style="display:none;" required>
+                </label>
+                <p class="small text-muted mt-3">Chỉ chấp nhận file .xlsx</p>
+            </div>
+
+            <div id="fileInfo" class="alert alert-success mt-3" style="display:none;">
+                <i class="bi bi-check-circle me-2"></i>
+                <strong>File đã chọn:</strong> <span id="fileName"></span>
+            </div>
+
+            <div id="importStatus" class="mt-3" style="display:none">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" id="importProgress"
+                        style="width:0%">
+                    </div>
+                </div>
+                <p class="text-center mt-2" id="importMessage">Đang xử lý...</p>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="button" class="btn btn-outline-dark btn-lg flex-fill" onclick="goToStep(1)">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                </button>
+                <button type="button" class="btn btn-robot btn-lg flex-fill" onclick="importExcel()" id="importBtn">
+                    <i class="bi bi-upload me-2"></i>Import và Hoàn tất
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 3:Completion -->
+    <div id="step3" class="step-content" style="display:none;">
+        <div class="card-robot p-5 text-center">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill completion-icon text-success d-block"></i>
+            </div>
+            <h2 class="fw-bold mb-3">🎉 Tạo đề thi thành công!</h2>
+            <p class="lead text-muted mb-4">Đề thi của bạn đã sẵn sàng để sử dụng</p>
+
+            <div class="row mb-4 justify-content-center">
+                <div class="col-md-5 mb-3">
+                    <div class="info-box">
+                        <i class="bi bi-journal-text display-6 text-primary d-block mb-2"></i>
+                        <h5 id="finalQuizTitle" class="mb-0 text-truncate">Tên đề</h5>
+                    </div>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <div class="info-box">
+                        <i class="bi bi-list-check display-6 text-success d-block mb-2"></i>
+                        <!-- ✅ ĐÃ SỬA ID: finalQuestionCount để khớp với JS -->
+                        <h5 class="mb-0"><span id="finalQuestionCount">0</span> câu hỏi</h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="dashboard.html" class="btn btn-outline-dark btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i>Về Dashboard
+                </a>
+                <!-- Nút làm thử sẽ cần quizId, tạm thời để về dashboard hoặc bạn có thể sửa thành take-quiz.html?id=${currentQuizId} trong JS -->
+                <a href="dashboard.html" class="btn btn-robot btn-lg">
+                    <i class="bi bi-grid me-2"></i>Quản lý đề thi
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/create-quiz.js"></script>
+</body>
+
+</html>

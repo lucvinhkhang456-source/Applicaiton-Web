@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg navbar-robot sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="dashboard.html">
+            <i class="bi bi-robot me-2"></i>QuizAid
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="history.html" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-clock-history me-1"></i> Lịch sử
+            </a>
+            <span class="fw-bold ms-2">
+                <i class="bi bi-person-circle me-1"></i>
+                <span id="nav-username">User</span>
+            </span>
+            <button class="btn btn-outline-danger btn-sm ms-2" id="nav-logout-btn" title="Đăng xuất">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== ROBOT CONFIRM MODAL ===== -->
+<div class="modal fade" id="robotConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content robot-modal">
+            <div class="modal-body text-center p-5">
+                <!-- Robot Icon với animation -->
+                <div class="robot-icon-wrapper mb-4">
+                    <div class="robot-icon">🤖</div>
+                    <div class="robot-antenna"></div>
+                </div>
+
+                <!-- Speech Bubble -->
+                <div class="robot-speech-bubble mb-4">
+                    <p id="robotConfirmMessage">Bạn có chắc chắn không?</p>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-dark btn-lg px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Không
+                    </button>
+                    <button type="button" class="btn btn-robot btn-lg px-4" id="robotConfirmBtn">
+                        <i class="bi bi-check-circle me-2"></i>Có, chắc chắn!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
